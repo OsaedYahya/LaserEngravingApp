@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootLayout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/md_theme_background"
+    android:orientation="vertical">
+
+    <View
+        android:id="@+id/topInsetSpacing"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp"
+        android:background="?attr/colorPrimary" />
+
+    <!-- Top App Bar -->
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:title="Osaed's Engraver Converter"
+        app:menu="@menu/menu_main"
+        app:navigationIconTint="?attr/colorOnPrimary"
+        android:background="@drawable/linear_gradient"
+        app:titleTextColor="?attr/colorOnPrimary" />
+
+    <!-- Scrollable Content -->
+    <ScrollView
+        android:id="@+id/scrollView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="ifContentScrolls"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="20dp"
+            android:paddingBottom="20dp">
+
+            <!-- Image Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="280dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginBottom="12dp"
+                android:backgroundTint="@color/md_theme_card"
+                app:cardBackgroundColor="@color/md_theme_card"
+                app:cardCornerRadius="12dp">
+
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:id="@+id/imageView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="fitCenter" />
+
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/imageLoadingProgress"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_gravity="center"
+                        android:indeterminate="true"
+                        app:indicatorColor="?attr/colorPrimary"
+                        android:visibility="gone"
+                        app:indicatorDirectionCircular="clockwise"
+                        app:indicatorInset="4dp"
+                        app:indicatorSize="140dp"
+                        app:trackColor="@color/white"
+                        app:trackCornerRadius="50dp"
+                        app:trackThickness="12dp" />
+                    <LinearLayout
+                        android:id="@+id/emptyImage"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_card"
+                            android:backgroundTint="?attr/colorPrimaryContainer"
+                            app:cardCornerRadius="16dp">
+
+                            <ImageView
+                                android:layout_width="100dp"
+                                android:layout_height="100dp"
+                                android:layout_gravity="center"
+                                android:padding="20dp"
+                                android:scaleType="fitCenter"
+                                android:src="@drawable/ic_photo_library"
+                                app:tint="?attr/colorPrimary" />
+
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="20dp"
+                            android:text="Upload Image to Convert"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:width="200dp"
+                            android:gravity="center"
+                            android:text="Choose an image to convert into an engravable format"
+                            android:textSize="14sp" />
+                        <LinearLayout
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content">
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/cameraImageButton"
+                                style="@style/Widget.Material3.Button.IconButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="center"
+                                app:iconPadding="8dp"
+                                android:layout_marginEnd="4dp"
+                                android:text="Camera"
+                                app:backgroundTint="?android:attr/colorButtonNormal"
+                                app:icon="@drawable/ic_camera"
+                                android:paddingHorizontal="16dp"
+                                app:iconTint="@color/default_text"
+                                android:textColor="@color/default_text" />
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/pickImageButton"
+                                style="@style/Widget.Material3.Button.IconButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:paddingHorizontal="16dp"
+                                android:layout_marginStart="4dp"
+                                android:layout_gravity="center"
+                                app:iconPadding="8dp"
+                                android:text="Gallery"
+                                app:backgroundTint="?android:attr/colorPrimaryDark"
+                                app:icon="@drawable/ic_photo_library"
+                                app:iconTint="@color/white"
+                                android:textColor="@color/white" />
+
+                        </LinearLayout>
+                    </LinearLayout>
+
+                </FrameLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <!-- Compact Icon Buttons Row -->
+            <LinearLayout
+                android:id="@+id/imageActionRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:gravity="end"
+                android:visibility="gone"
+                android:orientation="horizontal"
+                android:paddingEnd="20dp">
+
+                <!-- Pick Image -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/preview"
+                    style="@style/Widget.Material3.Button.IconButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    app:backgroundTint="?android:attr/colorButtonNormal"
+                    app:icon="@drawable/ic_preview"
+                    app:iconTint="@color/white" />
+
+            </LinearLayout>
+
+            <include layout="@layout/crop_container" />
+
+            <!-- Threshold -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="16dp">
+
+                <include layout="@layout/engraving_container" />
+
+                <include layout="@layout/material_preview" />
+
+                <!-- Convert and Save buttons -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/convertButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="32dp"
+                    android:text="Convert to Dithered" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/saveButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Save Image"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="12dp"
+        android:background="@drawable/bg_zigzag_up" />
+
+    <View
+        android:id="@+id/bottomInsetSpacing"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@drawable/linear_gradient" />
+
+</LinearLayout>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    android:id="@+id/rootLayout"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <View
+        android:id="@+id/topInsetSpacing"
+        android:background="?attr/colorPrimary"
+        android:layout_width="wrap_content"
+        android:layout_height="0dp" />
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/topAppBar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:title="Settings"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:navigationIconTint="@color/white"
+        app:titleTextColor="?attr/colorOnPrimary"
+        android:background="@drawable/linear_gradient"  />
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:layout_width="match_parent"
+        android:layout_weight="1"
+        android:layout_height="0dp">
+    <TextView
+        android:text="Theme"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:layout_marginTop="24dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <RadioGroup
+        android:id="@+id/themeRadioGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <RadioButton
+            android:id="@+id/radioLight"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Light Theme" />
+
+        <RadioButton
+            android:id="@+id/radioDark"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Dark Theme" />
+
+        <RadioButton
+            android:id="@+id/radioSystem"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Follow System" />
+    </RadioGroup>
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchInstantDithering"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enable Instant Dithering"
+            android:layout_marginTop="24dp" />
+
+        <!-- Switch to show/hide dithering algorithm options -->
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchShowAlgorithms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Show Dithering Algorithm Options"
+            android:layout_marginTop="16dp" />
+
+        <!-- Dithering Algorithm Label -->
+        <TextView
+            android:id="@+id/textDithering"
+            android:text="Default Dithering Algorithm"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" />
+
+        <!-- RadioGroup for selecting default algorithm -->
+        <RadioGroup
+            android:id="@+id/ditheringAlgorithmGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/algorithmFloyd"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Floyd-Steinberg" />
+
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/algorithmAtkinson"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Atkinson" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/algorithmOrdered"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ordered (Bayer)" />
+
+            <com.google.android.material.radiobutton.MaterialRadioButton
+                android:id="@+id/algorithmNone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Threshold Only" />
+        </RadioGroup>
+    </LinearLayout>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="12dp"
+        android:background="@drawable/bg_zigzag_up" />
+
+    <View
+        android:id="@+id/bottomInsetSpacing"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:background="@drawable/linear_gradient" />
+
+</LinearLayout>

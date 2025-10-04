@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:iconTint="@color/default_text"
+        android:id="@+id/action_settings"
+        android:title="Settings"
+        android:icon="@drawable/ic_settings" />
+    <item
+        android:iconTint="@color/default_text"
+        android:id="@+id/action_font_generator"
+        android:title="Font Generator"
+        android:icon="@drawable/ic_fonts" />
+    <item
+        android:iconTint="@color/default_text"
+        android:id="@+id/action_svg"
+        android:title="Svg Browser"
+        android:icon="@drawable/ic_svg" />
+    <item
+        android:iconTint="@color/default_text"
+        android:id="@+id/action_save_image"
+        android:title="Save"
+        android:icon="@drawable/ic_save_image" />
+</menu>

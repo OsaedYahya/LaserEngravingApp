@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cropAndRotate"
+    app:cardBackgroundColor="@color/md_theme_card"
+    android:backgroundTint="@color/md_theme_card"
+    android:visibility="gone"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="12dp">
+    <LinearLayout
+        android:id="@+id/collapseCrop"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_margin="16dp">
+
+        <!-- Title Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text='Crop &amp; Rotate'
+                android:textStyle="bold"
+                android:textSize="18sp" />
+            <ImageView
+                android:id="@+id/collapseChevron"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_chevron_down"
+                android:rotation="0"
+                app:tint="@color/default_text"/>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/collapsableCrop"
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/cropButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="8dp"
+            style="@style/Widget.Material3.Button"
+            app:icon="@drawable/ic_crop"
+            android:text="Re-Crop"
+            android:layout_height="wrap_content"/>
+
+
+        <!-- Buttons Row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:weightSum="3">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_rotate"
+                android:layout_width="0dp"
+                app:iconGravity="textStart"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp"
+                app:iconPadding="4dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                app:icon="@drawable/ic_rotate"
+                app:iconTint="@color/default_text"
+                android:textSize="12sp"
+                android:textColor="@color/default_text"
+                android:text="Rotate"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_flip_h"
+                android:layout_marginHorizontal="4dp"
+                app:iconPadding="4dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                app:iconGravity="textStart"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/ic_flip_horizontal"
+                app:iconTint="@color/default_text"
+                android:textSize="12sp"
+                android:textColor="@color/default_text"
+                android:text="Flip H"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_flip_v"
+                android:layout_marginStart="4dp"
+                app:iconPadding="4dp"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                app:iconGravity="textStart"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/ic_flip_vertical"
+                app:iconTint="@color/default_text"
+                android:textSize="12sp"
+                android:textColor="@color/default_text"
+                android:text="Flip V"
+                style="@style/Widget.Material3.Button.OutlinedButton" />
+        </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>
