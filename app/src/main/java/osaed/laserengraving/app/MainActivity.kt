@@ -42,6 +42,7 @@ import osaed.laserengraving.app.activities.FontsActivity
 import osaed.laserengraving.app.activities.SettingsActivity
 import osaed.laserengraving.app.activities.SvgActivity
 import osaed.laserengraving.app.adapters.MaterialAdapter
+import osaed.laserengraving.app.processor.ImageProcessor.imagRStyleDither
 import osaed.laserengraving.app.utils.ImagePickerHandler.launchGalleryPicker
 import osaed.laserengraving.app.utils.transformBitmapAsync
 import osaed.laserengraving.app.utils.upscaleAndEnhanceAsync
@@ -215,15 +216,16 @@ class MainActivity : AppCompatActivity() {
     private fun initializeListeners() {
         pickImageButton.setOnClickListener { pickImageFromGallery() }
         rotateButton.setOnClickListener { manipulateImage(false, false, true) }
-        flipVertical.setOnClickListener {manipulateImage(false, true, false)}
-        flipHorizontal.setOnClickListener {manipulateImage(true, false, false)}
+        flipVertical.setOnClickListener { manipulateImage(false, true, false) }
+        flipHorizontal.setOnClickListener { manipulateImage(true, false, false) }
 
         brightnessSlider.addOnChangeListener { slider, value, fromUser ->
             findViewById<TextView>(R.id.brightnessValue).text = value.toString()
             if (instantDitheringVal) {
                 processImage()
             } else {
-                applyLiveAdjustments()
+                if (fromUser)
+                    applyLiveAdjustments()
             }
         }
         sharpnessSlider.addOnChangeListener { slider, value, fromUser ->
@@ -231,7 +233,8 @@ class MainActivity : AppCompatActivity() {
             if (instantDitheringVal) {
                 processImage()
             } else {
-                applyLiveAdjustments()
+                if (fromUser)
+                    applyLiveAdjustments()
             }
         }
         thresholdSlider.addOnChangeListener { slider, value, fromUser ->
@@ -239,7 +242,8 @@ class MainActivity : AppCompatActivity() {
             if (instantDitheringVal) {
                 processImage()
             } else {
-                applyLiveAdjustments()
+                if (fromUser)
+                    applyLiveAdjustments()
             }
         }
 
@@ -421,7 +425,8 @@ class MainActivity : AppCompatActivity() {
 
         when (requestCode) {
             IMAGE_PICK_CODE -> {
-                data.data?.let { currentImageUri = it
+                data.data?.let {
+                    currentImageUri = it
                     prepareAndLaunchCrop(this, it)
                 }
             }
@@ -464,7 +469,11 @@ class MainActivity : AppCompatActivity() {
             UCrop.RESULT_ERROR -> {
                 val cropError = UCrop.getError(data)
                 cropError?.printStackTrace()
-                Toast.makeText(this, "Crop error: ${cropError?.localizedMessage}", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    this,
+                    "Crop error: ${cropError?.localizedMessage}",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
@@ -495,15 +504,18 @@ class MainActivity : AppCompatActivity() {
                     startActivity(intent)
                     true
                 }
+
                 R.id.action_font_generator -> {
                     val intent = Intent(this, FontsActivity::class.java)
                     startActivity(intent)
                     true
-                }R.id.action_svg -> {
-                val intent = Intent(this, SvgActivity::class.java)
-                startActivity(intent)
-                true
-            }
+                }
+
+                R.id.action_svg -> {
+                    val intent = Intent(this, SvgActivity::class.java)
+                    startActivity(intent)
+                    true
+                }
 
                 R.id.action_save_image -> {
                     val imageToSave = processedBitmap ?: originalBitmap
@@ -522,6 +534,7 @@ class MainActivity : AppCompatActivity() {
 
                     true
                 }
+
                 else -> false
             }
         }
@@ -538,7 +551,8 @@ class MainActivity : AppCompatActivity() {
             fields.isAccessible = true
             val helper = fields.get(popup)
             val cls = helper.javaClass
-            val setForceShowIcon = cls.getDeclaredMethod("setForceShowIcon", Boolean::class.javaPrimitiveType)
+            val setForceShowIcon =
+                cls.getDeclaredMethod("setForceShowIcon", Boolean::class.javaPrimitiveType)
             setForceShowIcon.isAccessible = true
             setForceShowIcon.invoke(helper, true)
         } catch (_: Exception) {
@@ -565,8 +579,8 @@ class MainActivity : AppCompatActivity() {
         sharpnessSlider.value = 0f
         thresholdSlider.value = 128f
 
-        processedBitmap = null
-        engravingAdjustmentsBitmap = null
+        processedBitmap = originalBitmap
+        engravingAdjustmentsBitmap = originalBitmap
 
         imageView.setImageBitmap(originalBitmap)
     }
@@ -582,12 +596,16 @@ class MainActivity : AppCompatActivity() {
             SettingsPrefs.getInstantDithering(this)
         }.getOrDefault(true)
         instantDitheringVal = instantDithering
-        convertButton.visibility = if (instantDithering || originalBitmap === null) View.GONE else View.VISIBLE
+        convertButton.visibility =
+            if (instantDithering || originalBitmap === null) View.GONE else View.VISIBLE
     }
 
     fun toggleExpand(view: View, isExpanded: Boolean, animated: Boolean = true) {
         val rootLayout = findViewById<LinearLayout>(R.id.rootLayout)
-        if(animated) TransitionManager.beginDelayedTransition(rootLayout, createFadeExpandTransition())
+        if (animated) TransitionManager.beginDelayedTransition(
+            rootLayout,
+            createFadeExpandTransition()
+        )
 
         if (isExpanded) {
             collapse(view)

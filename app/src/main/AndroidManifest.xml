@@ -20,6 +20,9 @@
             android:name=".activities.SettingsActivity"
             android:theme="@style/Theme.LaserEngraving"/>
         <activity
+            android:name=".activities.CustomCropActivity"
+            android:theme="@style/Theme.LaserEngraving"/>
+        <activity
             android:name=".activities.FontsActivity"
             android:theme="@style/Theme.LaserEngraving"/>
 
@@ -38,6 +41,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

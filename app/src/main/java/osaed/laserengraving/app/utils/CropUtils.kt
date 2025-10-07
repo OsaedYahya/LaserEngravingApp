@@ -1,17 +1,24 @@
 // file: CropUtils.kt
 package osaed.laserengraving.app.utils
 
+import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
 import android.net.Uri
 import java.io.File
 import java.io.FileOutputStream
 import androidx.core.graphics.createBitmap
+import kotlin.math.min
+import androidx.core.graphics.withClip
 
 fun Context.saveBitmapToCache(bitmap: Bitmap, fileName: String): Uri {
     val file = File(cacheDir, fileName)
@@ -29,12 +36,6 @@ fun Bitmap.toCircularBitmapWithWhiteBg(): Bitmap {
 
     // Fill canvas with white background
     canvas.drawColor(Color.WHITE)
-
-    // Create circular clip
-    val path = Path().apply {
-        addOval(RectF(0f, 0f, size.toFloat(), size.toFloat()), Path.Direction.CCW)
-    }
-    canvas.clipPath(path)
 
     // Calculate source crop rect to center the image
     val srcRect = if (width == height) {
@@ -57,4 +58,59 @@ fun Bitmap.toSoftwareBitmap(): Bitmap {
 
     // Convert to a mutable software bitmap using .copy()
     return this.copy(Bitmap.Config.ARGB_8888, true)
+}
+
+// --- helpers (put in the same file or a utils file) ---
+fun maskRoundedBitmap(
+    src: Bitmap,
+    radiusPercent: Float,           // 0f..1f (1f => circle)
+    transparentOutside: Boolean = true
+): Bitmap {
+    val w = src.width
+    val h = src.height
+    val out = createBitmap(w, h)
+    val canvas = Canvas(out)
+
+    if (transparentOutside) {
+        // fully transparent background
+        canvas.drawARGB(0, 0, 0, 0)
+    } else {
+        // white background (outside the rounded shape)
+        canvas.drawColor(Color.WHITE)
+    }
+
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    val path = Path()
+
+    val side = min(w, h).toFloat()
+    val corner = 0.5f * side * radiusPercent   // 0 -> square, 0.5*side -> circle
+
+    val rect = RectF(
+        ((w - side) / 2f),
+        ((h - side) / 2f),
+        ((w + side) / 2f),
+        ((h + side) / 2f)
+    )
+    path.addRoundRect(rect, corner, corner, Path.Direction.CW)
+
+    // Keep only the area inside the rounded rect
+    paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+    // Draw the source bitmap through the rounded path mask
+    canvas.withClip(path) {
+        canvas.drawBitmap(src, 0f, 0f, null)
+    }
+
+    return out
+}
+
+fun decodeBitmapFrom(contentResolver: ContentResolver, contentUri: Uri): Bitmap {
+    contentResolver.openInputStream(contentUri).use { input ->
+        return BitmapFactory.decodeStream(input!!)
+    }
+}
+
+fun writeBitmapTo(contentResolver: ContentResolver, contentUri: Uri, bmp: Bitmap, format: Bitmap.CompressFormat, quality: Int = 100) {
+    contentResolver.openOutputStream(contentUri, "rwt").use { out ->
+        bmp.compress(format, quality, out!!)
+    }
 }

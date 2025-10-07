@@ -1,17 +1,34 @@
 package osaed.laserengraving.app.processor
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import osaed.laserengraving.app.BayerMatrixSize
 import androidx.core.graphics.set
 import androidx.core.graphics.get
 import androidx.core.graphics.createBitmap
-import osaed.laserengraving.app.imagRStyleDither
-import osaed.laserengraving.app.utils.ImageProcessor.adjustBitmap
-import osaed.laserengraving.app.utils.applyJarvis
-import osaed.laserengraving.app.utils.applyStucki
+import androidx.core.graphics.scale
+import org.opencv.android.Utils
+import org.opencv.core.Core
+import org.opencv.core.CvType
+import org.opencv.core.Mat
+import org.opencv.core.Size
+import org.opencv.imgproc.CLAHE
+import org.opencv.imgproc.Imgproc
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
+data class DitherParams(
+    val preGamma: Double = 0.5,
+    val claheClip: Double = 2.0,
+    val claheTiles: Size = Size(8.0, 8.0),
+    val unsharpAmount: Double = 4.4,
+    val unsharpRadius: Int = 1,
+    val bilateralD: Int = 3,
+    val bilateralSigmaColor: Double = 25.0,
+    val bilateralSigmaSpace: Double = 25.0,
+    val scaleBeforeDither: Double = 1.0,
+    val whiteOnBlack: Boolean = false
+)
 
 object ImageProcessor {
     fun addWhitePaddingToMakeSquare(bitmap: Bitmap, extraPaddingPx: Int = 0): Bitmap {
@@ -34,208 +51,6 @@ object ImageProcessor {
     }
 
 
-    fun convertToGrayscale(original: Bitmap): Bitmap {
-        val width = original.width
-        val height = original.height
-        val gray = createBitmap(width, height)
-
-        for (x in 0 until width) {
-            for (y in 0 until height) {
-                val pixel = original[x, y]
-                val r = Color.red(pixel)
-                val g = Color.green(pixel)
-                val b = Color.blue(pixel)
-                val grayValue = (0.3 * r + 0.59 * g + 0.11 * b).toInt()
-                val newColor = Color.rgb(grayValue, grayValue, grayValue)
-                gray[x, y] = newColor
-            }
-        }
-        return gray
-    }
-
-    fun applyFloydSteinbergDithering(bitmap: Bitmap, threshold: Int = 128): Bitmap {
-        val width = bitmap.width
-        val height = bitmap.height
-        val result = bitmap.copy(Bitmap.Config.ARGB_8888, true)
-
-        // Extract grayscale intensity of each pixel
-        val pixels = Array(height) { y ->
-            IntArray(width) { x ->
-                // Convert pixel to grayscale (simple average or luminosity)
-                val color = result[x, y]
-                ((0.3 * Color.red(color)) + (0.59 * Color.green(color)) + (0.11 * Color.blue(color))).toInt()
-            }
-        }
-
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                val oldPixel = pixels[y][x].coerceIn(0, 255)
-                val newPixel = if (oldPixel > threshold) 255 else 0
-                val error = oldPixel - newPixel
-                pixels[y][x] = newPixel
-
-                // Distribute error to neighbors (careful with bounds)
-                if (x + 1 < width) pixels[y][x + 1] = (pixels[y][x + 1] + error * 7 / 16).coerceIn(0, 255)
-                if (x - 1 >= 0 && y + 1 < height) pixels[y + 1][x - 1] = (pixels[y + 1][x - 1] + error * 3 / 16).coerceIn(0, 255)
-                if (y + 1 < height) pixels[y + 1][x] = (pixels[y + 1][x] + error * 5 / 16).coerceIn(0, 255)
-                if (x + 1 < width && y + 1 < height) pixels[y + 1][x + 1] = (pixels[y + 1][x + 1] + error * 1 / 16).coerceIn(0, 255)
-            }
-        }
-
-        // Write back binary black or white pixels
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                val v = pixels[y][x]
-                val color = if (v > threshold) Color.WHITE else Color.BLACK
-                result[x, y] = color
-            }
-        }
-
-        return result
-    }
-
-    fun applyThreshold(bitmap: Bitmap, threshold: Int = 128): Bitmap {
-        val width = bitmap.width
-        val height = bitmap.height
-        val result = bitmap.copy(Bitmap.Config.ARGB_8888, true)
-
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                val color = bitmap[x, y]
-                val gray = ((0.3 * Color.red(color)) + (0.59 * Color.green(color)) + (0.11 * Color.blue(color))).toInt()
-                val bw = if (gray > threshold) Color.WHITE else Color.BLACK
-                result[x, y] = bw
-            }
-        }
-
-        return result
-    }
-
-    fun applyOrderedDithering(bitmap: Bitmap, matrixSize: BayerMatrixSize): Bitmap {
-        val matrix = getBayerMatrix(matrixSize.size)
-        val size = matrix.size
-
-        val width = bitmap.width
-        val height = bitmap.height
-        val result = bitmap.copy(Bitmap.Config.ARGB_8888, true)
-
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                val gray = ((0.3 * Color.red(bitmap[x, y])) +
-                        (0.59 * Color.green(bitmap[x, y])) +
-                        (0.11 * Color.blue(bitmap[x, y]))).toInt()
-
-                val threshold = matrix[y % size][x % size]
-                val color = if (gray > threshold) Color.WHITE else Color.BLACK
-                result[x, y] = color
-            }
-        }
-
-        return result
-    }
-
-    fun getBayerMatrix(size: Int): Array<IntArray> {
-        return when (size) {
-            2 -> arrayOf(
-                intArrayOf(0, 2),
-                intArrayOf(3, 1)
-            ).scaleMatrix(64)
-
-            4 -> arrayOf(
-                intArrayOf(0, 8, 2, 10),
-                intArrayOf(12, 4, 14, 6),
-                intArrayOf(3, 11, 1, 9),
-                intArrayOf(15, 7, 13, 5)
-            ).scaleMatrix(16)
-
-            8 -> arrayOf(
-                intArrayOf(0, 48, 12, 60, 3, 51, 15, 63),
-                intArrayOf(32, 16, 44, 28, 35, 19, 47, 31),
-                intArrayOf(8, 56, 4, 52, 11, 59, 7, 55),
-                intArrayOf(40, 24, 36, 20, 43, 27, 39, 23),
-                intArrayOf(2, 50, 14, 62, 1, 49, 13, 61),
-                intArrayOf(34, 18, 46, 30, 33, 17, 45, 29),
-                intArrayOf(10, 58, 6, 54, 9, 57, 5, 53),
-                intArrayOf(42, 26, 38, 22, 41, 25, 37, 21)
-            ).scaleMatrix(64)
-
-            16 -> generateBayerMatrix(16)
-
-            else -> throw IllegalArgumentException("Unsupported matrix size: $size")
-        }
-    }
-
-    fun applyAtkinsonDithering(bitmap: Bitmap): Bitmap {
-        val width = bitmap.width
-        val height = bitmap.height
-        val result = bitmap.copy(Bitmap.Config.ARGB_8888, true)
-
-        val pixels = Array(height) { y ->
-            IntArray(width) { x ->
-                val c = result[x, y]
-                ((0.3 * Color.red(c)) + (0.59 * Color.green(c)) + (0.11 * Color.blue(c))).toInt()
-            }
-        }
-
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                val old = pixels[y][x].coerceIn(0, 255)
-                val new = if (old > 128) 255 else 0
-                val err = (old - new) / 8
-                pixels[y][x] = new
-
-                if (x + 1 < width) pixels[y][x + 1] += err
-                if (x + 2 < width) pixels[y][x + 2] += err
-                if (y + 1 < height) {
-                    if (x - 1 >= 0) pixels[y + 1][x - 1] += err
-                    pixels[y + 1][x] += err
-                    if (x + 1 < width) pixels[y + 1][x + 1] += err
-                }
-                if (y + 2 < height) {
-                    pixels[y + 2][x] += err
-                }
-            }
-        }
-
-        for (y in 0 until height) {
-            for (x in 0 until width) {
-                val v = pixels[y][x].coerceIn(0, 255)
-                result[x, y] = if (v > 128) Color.WHITE else Color.BLACK
-            }
-        }
-
-        return result
-    }
-    fun generateBayerMatrix(n: Int): Array<IntArray> {
-        if (n == 2) {
-            return arrayOf(
-                intArrayOf(0, 2),
-                intArrayOf(3, 1)
-            )
-        }
-
-        val prev = generateBayerMatrix(n / 2)
-        val result = Array(n) { IntArray(n) }
-
-        for (y in 0 until n / 2) {
-            for (x in 0 until n / 2) {
-                val base = prev[y][x] * 4
-                result[y][x] = base
-                result[y][x + n / 2] = base + 2
-                result[y + n / 2][x] = base + 3
-                result[y + n / 2][x + n / 2] = base + 1
-            }
-        }
-
-        return result.scaleMatrix(n * n)
-    }
-
-    fun Array<IntArray>.scaleMatrix(maxValue: Int): Array<IntArray> {
-        val factor = 255f / (maxValue - 1)
-        return this.map { row ->
-            row.map { (it * factor).toInt() }.toIntArray()
-        }.toTypedArray()
-    }
     fun adjustBrightness(bitmap: Bitmap, brightness: Int): Bitmap {
         val result = createBitmap(bitmap.width, bitmap.height, bitmap.config!!)
 
@@ -309,5 +124,196 @@ object ImageProcessor {
         }
 
         return result
+    }
+    fun imagRStyleDither(src: Bitmap, p: DitherParams = DitherParams()): Bitmap {
+        Core.setUseOptimized(true)
+        Core.setNumThreads(0)
+
+        val rgba = Mat()
+        Utils.bitmapToMat(src, rgba)
+        val gray8 = Mat()
+        Imgproc.cvtColor(rgba, gray8, Imgproc.COLOR_RGBA2GRAY)
+
+        val gammaLut = DitherCache.gammaLut(p.preGamma)
+        Core.LUT(gray8, gammaLut, gray8)
+
+        val clahe = DitherCache.clahe(p.claheClip, p.claheTiles)
+        val claheOut = Mat()
+        clahe.apply(gray8, claheOut)
+
+        val smooth = Mat()
+        Imgproc.bilateralFilter(
+            claheOut, smooth,
+            p.bilateralD, p.bilateralSigmaColor, p.bilateralSigmaSpace
+        )
+        val blur = Mat()
+        Imgproc.GaussianBlur(smooth, blur, Size(0.0, 0.0), p.unsharpRadius.toDouble())
+        val unsharp = Mat()
+        Core.addWeighted(smooth, 1.0 + p.unsharpAmount, blur, -p.unsharpAmount, 0.0, unsharp)
+
+        var work = unsharp
+        if (p.scaleBeforeDither != 1.0) {
+            val scaled = Mat()
+            Imgproc.resize(unsharp, scaled, Size(), p.scaleBeforeDither, p.scaleBeforeDither, Imgproc.INTER_CUBIC)
+            work = scaled
+        }
+
+        val out = jjnDitherFast(
+            gray8 = work,
+            invert = p.whiteOnBlack
+        )
+
+        val bmp = createBitmap(out.cols(), out.rows())
+        Utils.matToBitmap(out, bmp)
+
+        return if (p.scaleBeforeDither != 1.0) {
+            bmp.scale(
+                (src.width * p.scaleBeforeDither).roundToInt(),
+                (src.height * p.scaleBeforeDither).roundToInt()
+            )
+        } else bmp
+    }
+    private fun jjnDitherFast(
+        gray8: Mat,
+        invert: Boolean,
+        threshold: Double = 128.0,
+        serpentine: Boolean = true,
+        verticalScan: Boolean = true
+    ): Mat {
+        require(gray8.type() == CvType.CV_8U)
+
+        var work = gray8
+        var rotated = false
+        if (verticalScan) {
+            val tmp = Mat()
+            Core.rotate(gray8, tmp, Core.ROTATE_90_CLOCKWISE)
+            work = tmp
+            rotated = true
+        }
+
+        val w = work.cols()
+        val h = work.rows()
+
+        val f32 = Mat()
+        work.convertTo(f32, CvType.CV_32F)
+        val buf = FloatArray(w * h)
+        f32.get(0, 0, buf)
+
+        val outBytes = ByteArray(w * h)
+        val th = threshold.toFloat()
+        val norm = 48f
+
+        for (y in 0 until h) {
+            val ltr = !serpentine || (y % 2 == 0)
+            if (ltr) {
+                var idx = y * w
+                for (x in 0 until w) {
+                    var old = buf[idx]
+                    if (invert) old = 255f - old
+                    val newV = if (old >= th) 255f else 0f
+                    val write = if (invert) 255f - newV else newV
+                    outBytes[idx] = write.toInt().toByte()
+
+                    val err = old - newV
+
+                    if (x + 1 < w) buf[idx + 1] += err * (7f / norm)
+                    if (x + 2 < w) buf[idx + 2] += err * (5f / norm)
+                    if (y + 1 < h) {
+                        val b1 = idx + w
+                        if (x - 2 >= 0) buf[b1 - 2] += err * (1f / norm)
+                        if (x - 1 >= 0) buf[b1 - 1] += err * (3f / norm)
+                        buf[b1] += err * (5f / norm)
+                        if (x + 1 < w) buf[b1 + 1] += err * (3f / norm)
+                        if (x + 2 < w) buf[b1 + 2] += err * (1f / norm)
+                    }
+                    if (y + 2 < h) {
+                        val b2 = idx + 2 * w
+                        if (x - 2 >= 0) buf[b2 - 2] += err * (1f / norm)
+                        if (x - 1 >= 0) buf[b2 - 1] += err * (3f / norm)
+                        buf[b2] += err * (5f / norm)
+                        if (x + 1 < w) buf[b2 + 1] += err * (3f / norm)
+                        if (x + 2 < w) buf[b2 + 2] += err * (1f / norm)
+                    }
+                    idx++
+                }
+            } else {
+                var idx = y * w + (w - 1)
+                for (x in w - 1 downTo 0) {
+                    var old = buf[idx]
+                    if (invert) old = 255f - old
+                    val newV = if (old >= th) 255f else 0f
+                    val write = if (invert) 255f - newV else newV
+                    outBytes[idx] = write.toInt().toByte()
+
+                    val err = old - newV
+
+                    if (x - 1 >= 0) buf[idx - 1] += err * (7f / norm)
+                    if (x - 2 >= 0) buf[idx - 2] += err * (5f / norm)
+                    if (y + 1 < h) {
+                        val b1 = idx + w
+                        if (x + 2 < w) buf[b1 + 2] += err * (1f / norm)
+                        if (x + 1 < w) buf[b1 + 1] += err * (3f / norm)
+                        buf[b1] += err * (5f / norm)
+                        if (x - 1 >= 0) buf[b1 - 1] += err * (3f / norm)
+                        if (x - 2 >= 0) buf[b1 - 2] += err * (1f / norm)
+                    }
+                    if (y + 2 < h) {
+                        val b2 = idx + 2 * w
+                        if (x + 2 < w) buf[b2 + 2] += err * (1f / norm)
+                        if (x + 1 < w) buf[b2 + 1] += err * (3f / norm)
+                        buf[b2] += err * (5f / norm)
+                        if (x - 1 >= 0) buf[b2 - 1] += err * (3f / norm)
+                        if (x - 2 >= 0) buf[b2 - 2] += err * (1f / norm)
+                    }
+                    idx--
+                }
+            }
+        }
+
+        val outGray = Mat(h, w, CvType.CV_8U)
+        outGray.put(0, 0, outBytes)
+
+        val rgba = Mat()
+        Imgproc.cvtColor(outGray, rgba, Imgproc.COLOR_GRAY2RGBA)
+
+        if (rotated) {
+            val rotBack = Mat()
+            Core.rotate(rgba, rotBack, Core.ROTATE_90_COUNTERCLOCKWISE)
+            return rotBack
+        }
+        return rgba
+    }
+
+}
+
+private object DitherCache {
+    private var lastGamma: Double = Double.NaN
+    private var gammaMat: Mat? = null
+
+    private var lastClip: Double = Double.NaN
+    private var lastTiles: Size = Size()
+    private var clahe: CLAHE? = null
+
+    fun gammaLut(gamma: Double): Mat {
+        if (gammaMat != null && gamma == lastGamma) return gammaMat!!
+        val lut = Mat(1, 256, CvType.CV_8U)
+        val arr = ByteArray(256)
+        for (i in 0..255) {
+            val v = (i / 255.0).pow(gamma) * 255.0
+            arr[i] = v.toInt().coerceIn(0, 255).toByte()
+        }
+        lut.put(0, 0, arr)
+        gammaMat?.release()
+        gammaMat = lut
+        lastGamma = gamma
+        return gammaMat!!
+    }
+
+    fun clahe(clip: Double, tiles: Size): CLAHE {
+        if (clahe != null && clip == lastClip && tiles == lastTiles) return clahe!!
+        clahe = Imgproc.createCLAHE(clip, tiles)
+        lastClip = clip
+        lastTiles = tiles
+        return clahe!!
     }
 }

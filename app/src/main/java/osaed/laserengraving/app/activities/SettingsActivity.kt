@@ -25,13 +25,6 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var topAppBar: MaterialToolbar
     private lateinit var radioSystem: MaterialRadioButton
     private lateinit var switchInstantDithering: MaterialSwitch
-    private lateinit var switchShowAlgorithms: MaterialSwitch
-    private lateinit var ditheringAlgorithmGroup: RadioGroup
-    private lateinit var algorithmFloyd: MaterialRadioButton
-    private lateinit var algorithmAtkinson: MaterialRadioButton
-    private lateinit var algorithmOrdered: MaterialRadioButton
-    private lateinit var algorithmNone: MaterialRadioButton
-    private lateinit var textDithering: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         DynamicColors.applyToActivitiesIfAvailable(this@SettingsActivity.application)
@@ -43,68 +36,15 @@ class SettingsActivity : AppCompatActivity() {
         topAppBar = findViewById(R.id.topAppBar)
         radioSystem = findViewById(R.id.radioSystem)
         switchInstantDithering = findViewById(R.id.switchInstantDithering)
-        switchShowAlgorithms = findViewById(R.id.switchShowAlgorithms)
-        ditheringAlgorithmGroup = findViewById(R.id.ditheringAlgorithmGroup)
-        algorithmFloyd = findViewById(R.id.algorithmFloyd)
-        algorithmAtkinson = findViewById(R.id.algorithmAtkinson)
-        algorithmOrdered = findViewById(R.id.algorithmOrdered)
-        algorithmNone = findViewById(R.id.algorithmNone)
-        textDithering = findViewById(R.id.textDithering)
 
-// Restore saved switch states
-        switchInstantDithering.isChecked = SettingsPrefs.getInstantDithering(this)
-        switchShowAlgorithms.isChecked = SettingsPrefs.getShowAlgorithms(this)
-
-// Restore selected algorithm
-        when (SettingsPrefs.getDefaultAlgorithm(this)) {
-            DitheringMode.FLOYD -> algorithmFloyd.isChecked = true
-            DitheringMode.ATKINSON -> algorithmAtkinson.isChecked = true
-            DitheringMode.BAYER -> algorithmOrdered.isChecked = true
-            DitheringMode.THRESHOLD -> algorithmNone.isChecked = true
-            DitheringMode.JARVIS -> algorithmNone.isChecked = true
-            DitheringMode.STUCKI -> algorithmNone.isChecked = true
-        }
-
-        // Show/hide algorithm options based on switch
-        fun updateAlgorithmEnabled(enabled: Boolean) {
-            // Enable or disable the entire RadioGroup
-            ditheringAlgorithmGroup.isEnabled = enabled
-
-            // Enable or disable each RadioButton inside the group
-            for (i in 0 until ditheringAlgorithmGroup.childCount) {
-                val child = ditheringAlgorithmGroup.getChildAt(i)
-                child.isEnabled = enabled
-            }
-
-            // Optionally, update the label text view as well (disable/enable)
-            textDithering.isEnabled = enabled
-        }
-        updateAlgorithmEnabled(switchShowAlgorithms.isChecked)
-
-// Listeners
         switchInstantDithering.setOnCheckedChangeListener { _, isChecked ->
             SettingsPrefs.setInstantDithering(this, isChecked)
         }
 
-        switchShowAlgorithms.setOnCheckedChangeListener { _, isChecked ->
-            SettingsPrefs.setShowAlgorithms(this, isChecked)
-            updateAlgorithmEnabled(isChecked)
-        }
-
-        ditheringAlgorithmGroup.setOnCheckedChangeListener { _, checkedId ->
-            val selectedMode = when (checkedId) {
-                algorithmFloyd.id -> DitheringMode.FLOYD
-                algorithmAtkinson.id -> DitheringMode.ATKINSON
-                algorithmOrdered.id -> DitheringMode.BAYER
-                else -> DitheringMode.THRESHOLD
-            }
-            SettingsPrefs.setDefaultAlgorithm(this, selectedMode)
-        }
         val rootView = findViewById<View>(R.id.rootLayout)
 
         applyBottomInsetsTo(rootView)
         window.statusBarColor = ContextCompat.getColor(this, R.color.md_theme_primary_variant)
-        // Set selected radio button based on saved preference
         val currentMode = AppCompatDelegate.getDefaultNightMode()
         when (currentMode) {
             AppCompatDelegate.MODE_NIGHT_NO -> radioLight.isChecked = true

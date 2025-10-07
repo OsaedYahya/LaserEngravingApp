@@ -66,55 +66,6 @@
             android:text="Enable Instant Dithering"
             android:layout_marginTop="24dp" />
 
-        <!-- Switch to show/hide dithering algorithm options -->
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/switchShowAlgorithms"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Show Dithering Algorithm Options"
-            android:layout_marginTop="16dp" />
-
-        <!-- Dithering Algorithm Label -->
-        <TextView
-            android:id="@+id/textDithering"
-            android:text="Default Dithering Algorithm"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" />
-
-        <!-- RadioGroup for selecting default algorithm -->
-        <RadioGroup
-            android:id="@+id/ditheringAlgorithmGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/algorithmFloyd"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Floyd-Steinberg" />
-
-
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/algorithmAtkinson"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Atkinson" />
-
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/algorithmOrdered"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Ordered (Bayer)" />
-
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/algorithmNone"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Threshold Only" />
-        </RadioGroup>
     </LinearLayout>
     <View
         android:layout_width="match_parent"
